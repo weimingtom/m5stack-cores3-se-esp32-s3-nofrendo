@@ -15,6 +15,157 @@
 // The shared source selects only ESP-IDF, FreeRTOS, and M5Unified APIs here.
 //#include "../../../Arduino/Faces3Validation/Faces3Validation.cpp"
 #include "../components/M5Faces/examples/Arduino/Faces3Validation/Faces3Validation.cpp"
+//-----------------------
+#elif 1
+/*
+from D:\Espressif\frameworks\Faces3Validation\components\M5Faces\src\M5FacesBase.hpp
+M5Faces_Calculator3 calc;
+calc.begin(&M5.In_I2C);   // CoreS3 内部 I2C / CoreS3 internal I2C
+while (true) {
+	if (calc.update()) {
+		printf("key: %c\n", calc.getChar());
+	}
+}
+
+    GAMEPAD3_BTN_UP     = (1 << 0),  // 方向上 / Up
+    GAMEPAD3_BTN_DOWN   = (1 << 1),  // 方向下 / Down
+    GAMEPAD3_BTN_LEFT   = (1 << 2),  // 方向左 / Left
+    GAMEPAD3_BTN_RIGHT  = (1 << 3),  // 方向右 / Right
+    GAMEPAD3_BTN_A      = (1 << 4),  // A 键
+    GAMEPAD3_BTN_B      = (1 << 5),  // B 键
+    GAMEPAD3_BTN_SELECT = (1 << 6),  // SELECT
+    GAMEPAD3_BTN_START  = (1 << 7),  // START
+*/
+
+#include <M5Faces.h>
+
+#ifdef ARDUINO
+#include <Arduino.h>
+#include <Wire.h>
+#else
+#include <M5Unified.h> //for M5.In_I2C 
+#include "driver/gpio.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "sdkconfig.h"
+
+void log_pt(const char* fmt, ...)
+{
+    va_list args;
+    va_start(args, fmt);
+    vprintf(fmt, args);
+    va_end(args);
+    printf("\n");
+}
+
+static inline void delay(uint32_t milliseconds)
+{
+   vTaskDelay(pdMS_TO_TICKS(milliseconds));
+}
+
+#endif
+
+M5Faces_Gamepad3 gamepad;
+
+//m5faces_mode_t g_input_mode = M5FACES_MODE_NORMAL;
+void setup() {
+#ifdef ARDUINO
+    Serial.begin(115200);
+    Wire.begin();
+#endif
+
+#ifdef ARDUINO
+    if (gamepad.begin(&Wire) != M5FACES_OK) {
+        Serial.println("Gamepad3 not found");
+    }
+#else
+	
+constexpr uint32_t kI2CFreq = 400000;
+//#if defined(M5FACES_HOST_CORES3)
+constexpr int kFacesSda = 12;
+constexpr int kFacesScl = 11;
+//#else
+//constexpr int kFacesSda = 21;
+//constexpr int kFacesScl = 22;
+//#endif
+constexpr uint8_t kAppAddress  = M5FACES_BOTTOM3_ADDR;
+
+//#if defined(M5FACES_HOST_CORE2) || defined(M5FACES_HOST_CORES3)
+	constexpr i2c_port_t faces_i2c_port = I2C_NUM_1;
+//#else
+//	constexpr i2c_port_t faces_i2c_port = I2C_NUM_0;
+//#endif
+	//g_input_mode = M5FACES_MODE_DIRECT;
+	if (!M5.In_I2C.begin(faces_i2c_port, kFacesSda, kFacesScl)) {
+		log_pt("Gamepad3 not found 0");
+		return;
+	} else {
+		log_pt("Gamepad3 0");
+	}
+    if (gamepad.begin(&M5.In_I2C, kAppAddress, 100000) != M5FACES_OK) {
+		log_pt("Gamepad3 not found 1");
+		return;
+	} else {
+		log_pt("Gamepad3 1");
+	}
+	if (gamepad.setMode(M5FACES_MODE_NORMAL/*M5FACES_MODE_DIRECT*/) != M5FACES_OK) {
+        log_pt("Gamepad3 not found 2");
+		return;
+    } else {
+		log_pt("Gamepad3 2");
+	}
+#endif
+
+}
+
+void loop() {
+    if (gamepad.update()) { //&& gamepad.isPressed()
+        int c = gamepad.getKey();
+#ifdef ARDUINO
+        Serial.print(c);
+#else
+        log_pt("gamepad.getKey(): %d", c);
+		log_pt("gamepad.isButtonPressed(GAMEPAD3_BTN_A): %d", gamepad.isButtonPressed(GAMEPAD3_BTN_A) ? 1 : 0);
+#endif
+    }
+    delay(5);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 //-----------------------
 #elif 0
@@ -137,6 +288,32 @@ void loop() {
     }
     delay(5);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

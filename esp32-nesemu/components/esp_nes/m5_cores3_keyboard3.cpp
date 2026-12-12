@@ -1,3 +1,5 @@
+#if 0 //only for m5faces keyboard3
+
 #include <M5Faces.h>
 //#include "M5FacesBase.hpp"
 
@@ -284,3 +286,4 @@ void app_i2c_keyboard_init(i2c_master_bus_handle_t bus) {
 	setup(bus);
 	xTaskCreate(echo_task, "echo_task", ECHO_TASK_STACK_SIZE, NULL, 10, NULL);
 }
+#endif

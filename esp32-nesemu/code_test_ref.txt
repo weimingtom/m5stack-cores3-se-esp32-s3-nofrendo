@@ -1,0 +1,2 @@
+D:\Espressif\frameworks\Faces3Validation\main\main.cpp
+D:\Espressif\frameworks\esp32-nesemu\components\esp_nes
